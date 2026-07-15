@@ -62,7 +62,6 @@ codex-sogou-chinese-0.2.1.vsix
    ```text
    codex-sogou-chinese-0.2.1.vsix
    ```
-
 2. 打开 VS Code。
 3. 按 `Ctrl + Shift + P`打开命令面板。
 4. 输入并运行：
@@ -76,7 +75,6 @@ codex-sogou-chinese-0.2.1.vsix
    ```text
    Extensions: Install from VSIX...
    ```
-
 5. 选择 `codex-sogou-chinese-0.2.1.vsix`。
 6. 安装完成后，运行“开发人员: 重新加载窗口”，或者点击 VS Code 的“重新加载”提示。
 

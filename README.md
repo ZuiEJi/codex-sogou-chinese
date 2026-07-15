@@ -1,121 +1,261 @@
-# Codex 输入框自动中文
+# Codex 输入框自动中文 2.1
 
-一个面向 Windows 的 VS Code 扩展。当用户点击 OpenAI Codex 输入框时，扩展会先判断搜狗输入法当前处于中文还是英文状态；只有处于英文状态时，才自动发送一次 `Ctrl + 空格`，避免把已经处于中文状态的输入法反向切换成英文。
+## 项目背景
 
-当前版本：`2.1`（扩展清单版本号为 `0.2.1`）。
+我在使用 VS Code 编写代码时，经常会借助 Codex 辅助开发。敲代码时大部分时间使用英文输入法，而与 Codex 沟通时基本使用中文，这就导致每次开始使用 Codex 都需要手动将输入法切换到中文。
 
-## 功能特点
+因此，我开发了这个插件：当开始使用 Codex 输入框时，插件会自动尝试将输入法切换为中文状态，减少重复的手动操作，让代码编写和 Codex 对话之间的切换更加顺畅。
 
-- 自动识别 VS Code 中的 Codex 面板。
-- 点击 Codex 底部输入区域时自动检查输入法状态。
-- 搜狗处于英文状态时发送 `Ctrl + 空格`。
-- 搜狗已经处于中文状态时不执行任何按键操作。
-- 无法可靠读取输入法状态时不会盲目切换。
-- 提供调试日志、监听器重启命令和可配置的匹配规则。
-- 不读取输入内容、不保存输入内容，也不访问网络。
+`Codex 输入框自动中文` 是一个 Windows 专用的 VS Code 扩展。它用于在用户开始使用 OpenAI Codex 输入框时，将搜狗输入法从英文状态切换到中文状态。
 
-## 运行要求
+2.1 版本的核心变化是引入“输入会话”机制：每次进入 Codex 输入框时最多处理一次输入法切换。在输入框没有失去焦点之前，无论用户再次点击输入框多少次，或者手动切换成英文，插件都不会继续干预。
+
+扩展清单版本号为 `0.2.1`，对应安装包：
+
+```text
+codex-sogou-chinese-0.2.1.vsix
+```
+
+## 一、适用场景
+
+这个扩展适合以下使用习惯：
+
+1. 在代码编辑器中主要使用英文输入。
+2. 切换到 Codex 输入框时通常需要输入中文。
+3. 希望第一次点击 Codex 输入框时自动切换中文。
+4. 输入过程中可能临时切换回英文，但不希望插件再次强制切换。
+
+例如：
+
+1. 用户正在代码编辑器中使用英文输入法。
+2. 用户第一次点击 Codex 输入框。
+3. 插件发送一次 `Ctrl + 空格`，切换成中文。
+4. 用户输入一段中文后，手动切换成英文输入代码或变量名。
+5. 用户再次点击仍处于当前会话中的 Codex 输入框。
+6. 插件不执行任何切换，保留用户手动选择的英文状态。
+7. 用户点击代码编辑器，Codex 输入会话结束。
+8. 用户之后重新点击 Codex 输入框，插件才开始下一次判断。
+
+## 二、功能特点
+
+- 识别 VS Code 中的 OpenAI Codex Webview。
+- 检测 Codex 面板底部输入区域的鼠标点击。
+- 第一次进入输入框时检查输入法状态。
+- 英文状态下通过 `Ctrl + 空格`切换输入法。
+- 中文状态下不发送组合键。
+- 每个输入会话最多执行一次切换。
+- 同一会话内尊重用户手动选择的中英文状态。
+- 输入框失去焦点后，允许下一次会话重新处理。
+- 提供详细的调试日志。
+- 不读取输入内容，也不联网。
+
+## 三、运行要求
 
 - Windows 10 或 Windows 11。
 - VS Code 1.96.0 或更高版本。
 - 已安装 OpenAI Codex VS Code 扩展。
 - 已安装搜狗输入法。
-- 搜狗输入法已将 `Ctrl + 空格` 设置为中英文切换快捷键。
+- 搜狗输入法已将 `Ctrl + 空格`配置为中英文切换快捷键。
 
-本扩展使用 Windows 专用接口，因此不支持 macOS 和 Linux。
+本扩展依赖 Windows UI Automation、IMM32 和 `SendInput`，因此不支持 macOS 或 Linux。
 
-## 安装
+## 四、安装方法
 
-### 从 VSIX 安装
+### 4.1 安装 VSIX
 
-1. 获取文件 `codex-sogou-chinese-0.2.1.vsix`。
+1. 找到文件：
+
+   ```text
+   codex-sogou-chinese-0.2.1.vsix
+   ```
+
 2. 打开 VS Code。
-3. 按 `Ctrl + Shift + P` 打开命令面板。
-4. 输入并运行“扩展: 从 VSIX 安装...”。英文界面中的命令名称是 `Extensions: Install from VSIX...`。
+3. 按 `Ctrl + Shift + P`打开命令面板。
+4. 输入并运行：
+
+   ```text
+   扩展: 从 VSIX 安装...
+   ```
+
+   英文界面对应命令为：
+
+   ```text
+   Extensions: Install from VSIX...
+   ```
+
 5. 选择 `codex-sogou-chinese-0.2.1.vsix`。
-6. 安装完成后，运行“开发人员: 重新加载窗口”，或点击 VS Code 提示中的“重新加载”。
+6. 安装完成后，运行“开发人员: 重新加载窗口”，或者点击 VS Code 的“重新加载”提示。
 
-也可以在扩展面板右上角选择 `…` →“从 VSIX 安装...”。
+### 4.2 从旧版本升级
 
-### 更新旧版本
+直接安装 2.1 版 VSIX 即可覆盖旧版本。升级完成后必须重新加载 VS Code 窗口，因为旧版本启动的 PowerShell 监听器只有在窗口重新加载后才会退出。
 
-直接按照上述步骤安装新版 VSIX 即可。安装后必须重新加载 VS Code 窗口，确保旧的 PowerShell 监听进程退出并启动 2.1 版监听器。
+### 4.3 确认版本
 
-## 使用方法
+1. 打开 VS Code 扩展面板。
+2. 找到“Codex 输入框自动中文”。
+3. 确认版本号为 `0.2.1`。
 
-1. 在 Windows 中启用搜狗输入法。
-2. 打开 VS Code 的 Codex 面板。
-3. 单击 Codex 面板底部的消息输入区域。
-4. 扩展判断当前输入法状态：
-   - 如果是中文，不发送按键；
-   - 如果是英文，发送一次 `Ctrl + 空格`；
-   - 如果状态不可读，不发送按键，避免误切换。
-5. 直接输入中文内容。
+## 五、基本使用
 
-一次输入会话中只执行一次上述判断。即使随后手动切换成英文，再次点击仍处于焦点中的 Codex 输入框时，扩展也不会干预。只有点击 Codex 输入区之外，或焦点进入其他编辑控件，当前输入会话才结束；下一次进入 Codex 输入框时才会重新判断。
+1. 启动 VS Code。
+2. 打开 Codex 面板。
+3. 单击 Codex 面板底部的输入区域。
+4. 插件开始一次新的输入会话，并最多处理一次输入法切换。
+5. 在当前输入会话中继续输入。
+6. 如果临时需要英文，可手动按 `Ctrl + 空格`切换；插件不会因为再次点击输入框而改回中文。
+7. 点击代码编辑器、输出面板、Codex 对话区域或其他输入区，结束当前 Codex 输入会话。
+8. 下一次重新点击 Codex 输入框时，插件开始新的输入会话。
 
-扩展读取 `GetAsyncKeyState` 的点击历史位，因此即使一次快速点击完整发生在两次轮询之间也能被检测到。轮询间隔为 75ms。
+## 六、2.1 的输入会话逻辑
 
-## 工作原理
+### 6.1 会话开始
 
-Codex 输入框位于 OpenAI 扩展自己的 Chromium Webview 中。VS Code 没有向其他扩展公开监听该 Webview 内部输入框焦点的 API，而且部分 Codex 版本也不会把输入框焦点作为独立的 Windows UI Automation 元素暴露出来。
+当鼠标点击位置满足以下条件时，插件认为一次 Codex 输入会话开始：
 
-1.8 版使用两条检测路径：
+- 点击元素属于名称精确为 `Codex` 的 Webview；
+- 点击纵坐标位于 Codex Webview 下方 45% 的输入候选区域；
+- 当前没有已经激活的 Codex 输入会话。
 
-1. **焦点检测**：通过 Windows UI Automation 定时读取当前焦点元素。如果元素位于名称为 `Codex` 的无障碍元素树中，则认为用户进入了 Codex 输入区域。
-2. **鼠标后备检测**：定时检查鼠标左键状态，并使用 `AutomationElement.FromPoint` 获取点击位置对应的无障碍元素。如果该元素位于 Codex Webview 内，并处于面板下方 45% 的输入区域，则触发输入法检查。
+会话开始后，插件立即把内部状态标记为“会话活跃”，然后执行一次输入法判断。即使判断或按键发送失败，也不会在同一会话中重复尝试，从而避免用户输入过程中被突然切换。
 
-识别 Codex 后，扩展通过 Windows `IMM32` 查询输入法状态：
+### 6.2 会话保持
 
-- 优先使用 `ImmGetContext`、`ImmGetOpenStatus` 和 `ImmGetConversionStatus`。
-- Chromium 使用 TSF、无法提供传统 HIMC 上下文时，改为通过 `ImmGetDefaultIMEWnd` 获取默认输入法窗口，并发送 `WM_IME_CONTROL` 查询打开状态和转换模式。
-- 转换模式包含 `IME_CMODE_NATIVE` 时视为中文，否则视为英文。
+输入会话活跃期间，再次点击 Codex 输入区域时，插件直接跳过输入法判断和按键发送。
 
-只有判断为英文时，扩展才使用 Windows `SendInput` 按以下顺序发送组合键：
+日志示例：
+
+```text
+Codex composer is still in the same input session; no IME action was taken.
+```
+
+此时用户可以自由地：
+
+- 继续使用中文；
+- 手动切换到英文；
+- 再次点击输入框；
+- 在输入框内移动光标或选择文字。
+
+插件不会在本次会话中再次改变输入法状态。
+
+### 6.3 会话结束
+
+出现以下情况时，插件会结束当前输入会话：
+
+- 鼠标点击 Codex Webview 之外；
+- 鼠标点击 Codex Webview 中不属于底部输入候选区域的位置；
+- Windows UI Automation 检测到焦点进入 Codex 之外的编辑控件或窗口。
+
+调试日志可能显示：
+
+```text
+Click: left Codex; ended the input session.
+```
+
+或者：
+
+```text
+Focus: Codex composer lost focus; ended the input session.
+```
+
+会话结束后，下一次点击 Codex 输入区域会重新执行一次输入法处理。
+
+### 6.4 状态流程
+
+```text
+未进入输入会话
+       │
+       │ 第一次点击 Codex 输入区域
+       ▼
+判断输入法状态并最多切换一次
+       │
+       ▼
+输入会话保持
+       │
+       ├─ 再次点击输入框 ──> 不切换
+       ├─ 手动切换中英文 ──> 不干预
+       └─ 输入框失去焦点
+                       │
+                       ▼
+                 结束输入会话
+```
+
+## 七、输入法判断方式
+
+插件首先尝试通过 Windows IMM32 查询当前输入法状态。
+
+### 7.1 传统 IMM 上下文
+
+插件优先调用：
+
+- `ImmGetContext`
+- `ImmGetOpenStatus`
+- `ImmGetConversionStatus`
+
+转换模式包含 `IME_CMODE_NATIVE` 时，插件将其视为中文状态。
+
+### 7.2 Chromium/TSF 后备查询
+
+Codex 运行在 Chromium Webview 中。Chromium 经常使用 TSF，不一定向外部进程提供传统 HIMC 上下文。因此插件还会：
+
+1. 调用 `ImmGetDefaultIMEWnd`查找默认输入法窗口；
+2. 发送 `WM_IME_CONTROL`；
+3. 查询 `IMC_GETOPENSTATUS` 和 `IMC_GETCONVERSIONMODE`。
+
+### 7.3 判断结果
+
+日志中的状态值含义如下：
+
+```text
+IME mode result: 1
+```
+
+- `1`：检测为中文状态；
+- `0`：检测为英文状态或输入法关闭；
+- `-1`：无法读取状态。
+
+部分搜狗版本在 Chromium/TSF 环境中可能始终返回 `0`。插件使用输入会话机制限制每次进入输入框最多处理一次，避免因为错误状态值在输入过程中反复切换。
+
+## 八、组合键发送方式
+
+检测为英文时，扩展通过 Windows `SendInput`发送以下按键序列：
 
 1. 按下 `Ctrl`；
 2. 按下空格；
 3. 松开空格；
 4. 松开 `Ctrl`。
 
-1.7 版补齐了 64 位 Windows 中 `INPUT` 联合体的鼠标成员，使结构体尺寸符合系统要求，修复了 `SendInput` 返回 Windows 错误 87（参数错误）的问题。1.8 版还会在成功发送组合键后缓存本次监听会话已经切换为中文，解决部分搜狗版本始终向 Chromium 返回英文状态的问题。
+2.1 版使用了适配 64 位 Windows 的完整 `INPUT` 联合体定义。键盘成员和鼠标成员都包含在联合体中，结构体大小符合 Windows API 要求，不会出现旧版本中的错误 87。
 
-## 命令
+## 九、扩展设置
 
-按 `Ctrl + Shift + P` 打开命令面板，可以运行：
+在 VS Code 设置中搜索“Codex 中文输入”。
 
-- `Codex 中文输入：显示日志`：打开本扩展的输出频道。
-- `Codex 中文输入：重启焦点监听器`：终止旧监听器并使用当前设置重新启动。
-
-## 设置
-
-在 VS Code 设置中搜索 `Codex 中文输入` 或对应设置键。
-
-### `codexChinese.enabled`
+### 9.1 `codexChinese.enabled`
 
 - 类型：布尔值
 - 默认值：`true`
-- 作用：启用或停用自动检测。
+- 用途：启用或停用插件。
 
-修改该设置后，扩展会自动重启监听器。
+修改后监听器会自动重启。
 
-### `codexChinese.matchPattern`
-
-- 类型：字符串
-- 默认值：`Codex|Ask Codex|Message Codex|询问 Codex|向 Codex 发送消息`
-- 作用：为兼容旧版焦点识别逻辑保留的无障碍名称正则表达式。
-
-鼠标后备检测会优先查找名称精确为 `Codex` 的 Webview 根元素，以免将“Codex 中文输入 - 输出”或扩展详情页误识别为真正的 Codex 面板。
-
-### `codexChinese.debug`
+### 9.2 `codexChinese.debug`
 
 - 类型：布尔值
 - 默认值：`false`
-- 作用：输出焦点名称、鼠标区域、输入法判断结果和错误码。
+- 用途：记录焦点、点击位置、会话变化、输入法状态和 Windows 错误码。
 
-排查问题时建议临时开启；正常使用时可以关闭，减少日志内容。
+排查问题时建议启用。
 
-也可以直接编辑 `settings.json`：
+### 9.3 `codexChinese.matchPattern`
+
+- 类型：字符串
+- 默认值：`Codex|Ask Codex|Message Codex|询问 Codex|向 Codex 发送消息`
+- 用途：保留用于兼容早期焦点名称匹配方式。
+
+2.1 的鼠标后备检测主要查找名称精确为 `Codex` 的 Webview 根元素，避免把插件详情页或“Codex 中文输入 - 输出”面板误认为 Codex 输入框。
+
+设置示例：
 
 ```json
 {
@@ -124,174 +264,190 @@ Codex 输入框位于 OpenAI 扩展自己的 Chromium Webview 中。VS Code 没�
 }
 ```
 
-## 查看日志
+## 十、扩展命令
 
-运行命令“Codex 中文输入：显示日志”，或者选择 VS Code 菜单“查看”→“输出”，再在输出频道下拉框中选择“Codex 中文输入”。
+按 `Ctrl + Shift + P`打开命令面板，可以运行：
 
-监听器正常启动时会显示：
+- `Codex 中文输入：显示日志`
+- `Codex 中文输入：重启焦点监听器`
+
+修改设置或排查问题后，可以运行“重启焦点监听器”使监听器重新初始化。重启监听器也会清除当前输入会话状态。
+
+## 十一、日志说明
+
+### 11.1 正常启动
 
 ```text
 焦点监听器已启动。
 Windows UI Automation polling watcher is ready.
 ```
 
-点击区域被识别后会显示：
+### 11.2 第一次点击输入框并切换成功
 
 ```text
 Click: Codex input area at 1712,1154
-```
-
-输入法状态值含义：
-
-```text
-IME mode result: 1
-```
-
-- `1`：中文模式；
-- `0`：英文模式或输入法关闭；
-- `-1`：无法读取状态。
-
-中文状态下：
-
-```text
-Sogou is already in Chinese mode; no key was sent.
-```
-
-英文状态且组合键发送成功：
-
-```text
+IME mode result: 0
 Sogou was in English mode; sent Ctrl+Space.
 ```
 
-输入法状态不可读：
+### 11.3 当前已经是中文
 
 ```text
+Click: Codex input area at 1712,1154
+IME mode result: 1
+Sogou is already in Chinese mode; no key was sent.
+```
+
+### 11.4 同一输入会话再次点击
+
+```text
+Click: Codex input area at 1712,1154
+Codex composer is still in the same input session; no IME action was taken.
+```
+
+该日志表示 2.1 的会话保护正在正常工作。
+
+### 11.5 离开输入框
+
+```text
+Click: left Codex; ended the input session.
+```
+
+### 11.6 状态不可读
+
+```text
+IME mode result: -1
 Could not read the IME mode; Ctrl+Space was not sent.
 ```
 
-按键发送失败时会附带 Windows 错误码：
+即使状态不可读，本次输入会话也已经开始，因此后续点击不会突然重试并影响正在进行的输入。离开输入框再重新进入后，插件才会进行下一次尝试。
+
+### 11.7 按键发送失败
 
 ```text
-Sogou was in English mode, but SendInput failed (Windows error 87).
+Sogou was in English mode, but SendInput failed (Windows error 5).
 ```
 
-1.7 及更高版本已经修复已知的错误 87。如果新版仍出现该日志，请确认已经重新加载 VS Code，并确认日志来自当前版本监听器。
+错误码可能与 Windows 权限隔离或安全软件有关。
 
-## 常见问题
+## 十二、常见问题
 
-### 点击 Codex 输入框没有任何日志
+### 12.1 第一次点击没有切换
 
-1. 确认 `codexChinese.enabled` 为 `true`。
-2. 开启 `codexChinese.debug`。
-3. 运行“Codex 中文输入：重启焦点监听器”。
-4. 确认日志中出现 `polling watcher is ready`。
-5. 单击 Codex 面板靠下方的消息输入区域，而不是对话历史、标题栏或输出面板。
+1. 确认安装版本为 `0.2.1`。
+2. 确认重新加载过 VS Code。
+3. 打开 `codexChinese.debug`。
+4. 运行“Codex 中文输入：重启焦点监听器”。
+5. 检查是否出现 `Click: Codex input area`。
+6. 检查后续的 `IME mode result` 和按键发送日志。
 
-### 出现 `Click: Codex input area`，但没有切换
+### 12.2 再次点击输入框没有切换
 
-查看后续的 `IME mode result`：
+如果日志显示：
 
-- `1` 表示扩展认为当前已经是中文，因此不会切换。
-- `0` 表示应发送组合键，继续检查是否出现 `sent Ctrl+Space`。
-- `-1` 表示当前搜狗版本或 Chromium 输入通道没有暴露可读取状态。
+```text
+Codex composer is still in the same input session; no IME action was taken.
+```
 
-### 日志显示发送成功，但搜狗仍然是英文
+这是 2.1 的预期行为。只有输入框失去焦点后，下一次进入才会重新处理。
 
-打开搜狗输入法设置，确认 `Ctrl + 空格` 确实被设置为中英文切换快捷键。还应检查 Windows 或其他软件是否占用了该组合键。
+### 12.3 手动切换成英文后，插件没有改回中文
 
-### 点击 Codex 的其他位置也触发
+这是 2.1 的预期行为。插件只在输入会话刚开始时处理一次，随后尊重用户的手动选择。
 
-鼠标后备检测把 Codex Webview 下方 45% 视为可能的输入区域。这是为了兼容不暴露输入框无障碍节点的 Codex 版本。如果面板高度较小，对话区下方内容也可能落入该范围。
+### 12.4 已经离开输入框，但下次进入仍被视为同一会话
 
-### PowerShell 被安全软件阻止
+开启调试日志，确认离开时是否出现 `ended the input session`。由于 Codex Webview 不公开真正的输入框焦点 API，插件主要根据鼠标点击区域和 Windows UI Automation 焦点变化推断焦点状态。某些纯键盘导航操作可能无法被准确识别。
 
-扩展会在后台启动隐藏的 `powershell.exe`，并通过 `-ExecutionPolicy Bypass` 运行随扩展安装的本地监听脚本。它不会下载或执行网络脚本。如果企业策略或安全软件禁止 PowerShell，监听器可能无法启动；请查看输出频道中的错误信息。
+可以运行“Codex 中文输入：重启焦点监听器”手动清除会话状态。
 
-## 已知限制
+### 12.5 点击对话区域也被当成输入框
 
-- 只支持 Windows。
-- 当前针对搜狗输入法及其 `Ctrl + 空格` 中英文切换行为设计。
-- 搜狗不同版本对 IMM32、TSF 和转换模式的实现可能不同。
-- 鼠标检测使用 Codex 面板底部区域作为后备判断，无法像访问原生输入框那样做到像素级语义识别。
-- `SendInput` 可能受到 Windows UIPI 权限隔离影响。例如，以管理员身份运行 VS Code、但监听进程权限不一致时可能发送失败。
-- 扩展仅处理鼠标点击和可被 UI Automation 识别的焦点变化，不保证覆盖所有纯键盘导航方式。
+Codex 不一定向 Windows 暴露输入框的独立无障碍节点，因此扩展把 Codex Webview 下方 45% 作为输入候选区域。在面板较矮时，部分对话内容也可能进入该范围。
 
-## 隐私与安全
+### 12.6 日志显示发送成功，但搜狗没有切换
 
-扩展只读取以下本地信息：
+确认：
 
-- 当前获得焦点的无障碍元素名称、类型和祖先信息；
-- 鼠标指针坐标及左键按下状态；
+- 搜狗输入法将 `Ctrl + 空格`设为中英文切换；
+- 该快捷键没有被 Windows 或其他软件占用；
+- VS Code 和监听器处于相同权限级别；
+- 安全软件没有阻止 PowerShell 或 `SendInput`。
+
+## 十三、已知限制
+
+- 仅支持 Windows。
+- 当前针对搜狗输入法和 `Ctrl + 空格`快捷键设计。
+- 搜狗内部中英文状态没有稳定的跨进程公共 API。
+- Chromium/TSF 环境可能始终向 IMM32 返回英文状态。
+- Codex Webview 不一定暴露真正的输入框焦点。
+- 输入区判断使用 Codex 面板下方 45% 的近似区域。
+- 纯键盘导航、系统级焦点变化或某些 Webview 更新可能无法准确触发会话结束。
+- Windows UIPI 权限隔离可能阻止低权限进程向高权限窗口发送按键。
+
+## 十四、隐私与安全
+
+扩展只在本机读取：
+
+- UI Automation 元素名称、类型、边界和祖先信息；
+- 鼠标坐标和鼠标左键状态；
+- `Ctrl`与空格键的按下状态，用于区分手动切换和插件注入；
 - 当前前台窗口的输入法打开状态和转换模式。
 
 扩展不会：
 
-- 读取 Codex 输入框中的文字；
-- 记录键盘输入内容；
+- 读取或保存 Codex 输入内容；
+- 记录普通键盘输入；
 - 读取剪贴板；
-- 上传日志或发送网络请求；
-- 修改 Codex 扩展文件。
+- 访问网络；
+- 上传日志；
+- 修改 OpenAI Codex 扩展文件。
 
-## 从源码构建
+## 十五、项目结构
 
-需要安装 Node.js 和 npm。在项目目录执行：
+```text
+program-1/
+├─ extension.js
+├─ package.json
+├─ README.md
+├─ LICENSE
+├─ .vscodeignore
+└─ scripts/
+   └─ watch-focus.ps1
+```
+
+- `extension.js`：负责扩展激活、命令注册、设置监听和 PowerShell 子进程管理。
+- `scripts/watch-focus.ps1`：负责焦点与鼠标检测、输入会话管理、输入法判断和组合键发送。
+- `package.json`：定义扩展版本、命令和设置。
+- `.vscodeignore`：定义 VSIX 打包时排除的文件。
+
+## 十六、从源码构建
+
+安装 Node.js 和 npm 后，在项目目录运行：
 
 ```powershell
 npm.cmd install
 npm.cmd run package -- --allow-missing-repository
 ```
 
-打包完成后会在项目根目录生成：
+成功后生成：
 
 ```text
 codex-sogou-chinese-0.2.1.vsix
 ```
 
-主要文件：
+安装生成的 VSIX，并重新加载 VS Code 即可测试。
 
-- `extension.js`：扩展激活、设置监听、命令注册和 PowerShell 子进程管理。
-- `scripts/watch-focus.ps1`：UI Automation 检测、IMM32 状态判断和 `SendInput` 按键发送。
-- `package.json`：扩展清单、命令和配置项定义。
-- `.vscodeignore`：VSIX 打包排除规则。
+## 十七、2.1 版本更新摘要
 
-## 版本 2.1 更新内容
+- 新增输入会话状态 `composerSessionActive`。
+- 第一次进入 Codex 输入框时最多处理一次输入法切换。
+- 同一输入会话中再次点击输入框时不再执行输入法逻辑。
+- 用户手动切换为英文后，插件不会再次强制切回中文。
+- 点击 Codex 输入区域之外时结束当前输入会话。
+- UI Automation 检测到焦点进入其他控件时结束当前输入会话。
+- 输入法查询或按键发送失败后，同一会话也不会突然重复尝试。
 
-- 新增 Codex 输入会话状态。
-- 每次输入框刚获得焦点时最多执行一次输入法判断与切换。
-- 同一输入会话中再次点击输入框不会重复切换。
-- 用户在输入期间手动切换为英文后，插件保持该选择，不再自动干预。
-- 点击 Codex 输入区之外或焦点进入其他编辑控件时结束会话。
-
-## 版本 2.0 更新内容
-
-- Codex 整个 Webview 获得焦点时不再触发输入法切换。
-- 只有点击 Codex 面板底部输入区域时才执行切换逻辑。
-- 点击 Codex 之外的区域时结束当前输入会话并清除会话缓存。
-- 修复打开 Codex 或点击其标题区域时过早切换，导致真正点击输入框时被缓存跳过的问题。
-
-## 版本 1.9 更新内容
-
-- 监听用户手动按下的 `Ctrl + 空格`，同步更新会话内的中英文缓存。
-- 区分用户手动组合键和插件通过 `SendInput` 注入的组合键。
-- 修复手动切回英文后，插件仍因旧缓存判断为中文的问题。
-
-## 版本 1.8 更新内容
-
-- 将鼠标检测轮询间隔由 200ms 缩短到 75ms。
-- 使用 `GetAsyncKeyState` 的点击历史位捕获两次轮询之间发生的快速点击。
-- 成功发送 `Ctrl + 空格` 后，在当前监听会话中缓存“已切换为中文”。
-- 当搜狗 API 仍错误地报告英文时，根据会话缓存避免重复发送组合键。
-
-## 版本 1.7 更新内容
-
-- 增加 Codex 面板底部鼠标点击后备检测。
-- 查询搜狗中英文状态后再决定是否发送组合键。
-- 增加 Chromium/TSF 环境下通过默认 IME 窗口查询状态的后备路径。
-- 修复 PowerShell 中文日志乱码。
-- 避免将扩展详情页或输出面板标题误识别成 Codex 输入框。
-- 增加输入法状态值、点击坐标及 `SendInput` 错误码日志。
-- 修复 64 位 Windows 下 `INPUT` 结构体尺寸错误导致的 Windows 错误 87。
-
-## 许可证
+## 十八、许可证
 
 本项目使用 MIT License，详见 `LICENSE`。
