@@ -1,0 +1,52 @@
+{
+  "name": "codex-sogou-chinese",
+  "displayName": "Codex 输入框自动中文",
+  "description": "在 Windows 上聚焦 Codex 输入框时自动发送 Ctrl+空格切换中英文。",
+  "version": "0.2.1",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codexChinese.restart",
+        "title": "Codex 中文输入：重启焦点监听器"
+      },
+      {
+        "command": "codexChinese.showLog",
+        "title": "Codex 中文输入：显示日志"
+      }
+    ],
+    "configuration": {
+      "title": "Codex 中文输入",
+      "properties": {
+        "codexChinese.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "聚焦 Codex 输入框时自动请求切换到中文输入。"
+        },
+        "codexChinese.matchPattern": {
+          "type": "string",
+          "default": "Codex|Ask Codex|Message Codex|询问 Codex|向 Codex 发送消息",
+          "description": "用于识别 Codex 输入框及其祖先元素名称的正则表达式（忽略大小写）。"
+        },
+        "codexChinese.debug": {
+          "type": "boolean",
+          "default": false,
+          "description": "记录获得焦点的编辑控件信息，用于排查匹配问题。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "package": "npx @vscode/vsce package"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.6.0"
+  },
+  "license": "MIT"
+}
