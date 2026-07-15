@@ -1,8 +1,8 @@
 {
   "name": "codex-sogou-chinese",
-  "displayName": "Codex 输入框自动中文",
-  "description": "在 Windows 上聚焦 Codex 输入框时自动发送 Ctrl+空格切换中英文。",
-  "version": "0.2.1",
+  "displayName": "Codex / Claude Code 输入框自动中文",
+  "description": "在 Windows 上开始使用 Codex 或 Claude Code 输入框时自动切换到中文输入。",
+  "version": "0.3.0",
   "publisher": "local",
   "engines": {
     "vscode": "^1.96.0"
@@ -14,25 +14,25 @@
     "commands": [
       {
         "command": "codexChinese.restart",
-        "title": "Codex 中文输入：重启焦点监听器"
+        "title": "AI 中文输入：重启焦点监听器"
       },
       {
         "command": "codexChinese.showLog",
-        "title": "Codex 中文输入：显示日志"
+        "title": "AI 中文输入：显示日志"
       }
     ],
     "configuration": {
-      "title": "Codex 中文输入",
+      "title": "Codex / Claude Code 中文输入",
       "properties": {
         "codexChinese.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "聚焦 Codex 输入框时自动请求切换到中文输入。"
+          "description": "开始使用 Codex 或 Claude Code 输入框时自动请求切换到中文输入。"
         },
         "codexChinese.matchPattern": {
           "type": "string",
-          "default": "Codex|Ask Codex|Message Codex|询问 Codex|向 Codex 发送消息",
-          "description": "用于识别 Codex 输入框及其祖先元素名称的正则表达式（忽略大小写）。"
+          "default": "Codex|Claude Code|Ask Codex|Ask Claude|Message Codex|询问 Codex|询问 Claude",
+          "description": "用于兼容识别 Codex、Claude Code 输入框及其祖先元素名称的正则表达式（忽略大小写）。"
         },
         "codexChinese.debug": {
           "type": "boolean",

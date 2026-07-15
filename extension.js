@@ -43,7 +43,7 @@ function startWatcher(context) {
 }
 
 function activate(context) {
-  output = vscode.window.createOutputChannel('Codex 中文输入');
+  output = vscode.window.createOutputChannel('AI 中文输入');
   context.subscriptions.push(output);
   context.subscriptions.push(vscode.commands.registerCommand('codexChinese.restart', () => startWatcher(context)));
   context.subscriptions.push(vscode.commands.registerCommand('codexChinese.showLog', () => output.show()));

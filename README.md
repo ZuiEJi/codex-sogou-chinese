@@ -1,19 +1,19 @@
-# Codex 输入框自动中文 2.1
+# Codex / Claude Code 输入框自动中文 3.0
 
 ## 项目背景
 
-我在使用 VS Code 编写代码时，经常会借助 Codex 辅助开发。敲代码时大部分时间使用英文输入法，而与 Codex 沟通时基本使用中文，这就导致每次开始使用 Codex 都需要手动将输入法切换到中文。
+我在使用 VS Code 编写代码时，经常会借助 Codex 或 Claude Code 辅助开发。敲代码时大部分时间使用英文输入法，而与 AI 助手沟通时基本使用中文，这就导致每次开始使用 AI 输入框都需要手动将输入法切换到中文。
 
-因此，我开发了这个插件：当开始使用 Codex 输入框时，插件会自动尝试将输入法切换为中文状态，减少重复的手动操作，让代码编写和 Codex 对话之间的切换更加顺畅。
+因此，我开发了这个插件：当开始使用 Codex 或 Claude Code 输入框时，插件会自动尝试将输入法切换为中文状态，减少重复的手动操作，让代码编写和 AI 对话之间的切换更加顺畅。
 
-`Codex 输入框自动中文` 是一个 Windows 专用的 VS Code 扩展。它用于在用户开始使用 OpenAI Codex 输入框时，将搜狗输入法从英文状态切换到中文状态。
+`Codex / Claude Code 输入框自动中文` 是一个 Windows 专用的 VS Code 扩展。它支持 OpenAI Codex 与 Anthropic Claude Code 的编辑器标签页和侧边栏输入界面。
 
-2.1 版本的核心变化是引入“输入会话”机制：每次进入 Codex 输入框时最多处理一次输入法切换。在输入框没有失去焦点之前，无论用户再次点击输入框多少次，或者手动切换成英文，插件都不会继续干预。
+3.0 版本在原有“输入会话”机制上新增 Claude Code 支持。Codex 与 Claude Code 分别维护输入会话；从一个助手切换到另一个助手时，会开始新的输入会话。
 
-扩展清单版本号为 `0.2.1`，对应安装包：
+扩展清单版本号为 `0.3.0`，对应安装包：
 
 ```text
-codex-sogou-chinese-0.2.1.vsix
+codex-sogou-chinese-0.3.0.vsix
 ```
 
 ## 一、适用场景
@@ -21,25 +21,26 @@ codex-sogou-chinese-0.2.1.vsix
 这个扩展适合以下使用习惯：
 
 1. 在代码编辑器中主要使用英文输入。
-2. 切换到 Codex 输入框时通常需要输入中文。
-3. 希望第一次点击 Codex 输入框时自动切换中文。
+2. 切换到 Codex 或 Claude Code 输入框时通常需要输入中文。
+3. 希望第一次点击 AI 输入框时自动切换中文。
 4. 输入过程中可能临时切换回英文，但不希望插件再次强制切换。
 
 例如：
 
 1. 用户正在代码编辑器中使用英文输入法。
-2. 用户第一次点击 Codex 输入框。
+2. 用户第一次点击 Codex 或 Claude Code 输入框。
 3. 插件发送一次 `Ctrl + 空格`，切换成中文。
 4. 用户输入一段中文后，手动切换成英文输入代码或变量名。
-5. 用户再次点击仍处于当前会话中的 Codex 输入框。
+5. 用户再次点击仍处于当前会话中的 AI 输入框。
 6. 插件不执行任何切换，保留用户手动选择的英文状态。
-7. 用户点击代码编辑器，Codex 输入会话结束。
-8. 用户之后重新点击 Codex 输入框，插件才开始下一次判断。
+7. 用户点击代码编辑器，当前 AI 输入会话结束。
+8. 用户之后重新点击 Codex 或 Claude Code 输入框，插件才开始下一次判断。
 
 ## 二、功能特点
 
 - 识别 VS Code 中的 OpenAI Codex Webview。
-- 检测 Codex 面板底部输入区域的鼠标点击。
+- 识别官方 Anthropic Claude Code 的编辑器标签页和侧边栏 Webview。
+- 检测两个助手面板底部输入区域的鼠标点击。
 - 第一次进入输入框时检查输入法状态。
 - 英文状态下通过 `Ctrl + 空格`切换输入法。
 - 中文状态下不发送组合键。
@@ -53,7 +54,7 @@ codex-sogou-chinese-0.2.1.vsix
 
 - Windows 10 或 Windows 11。
 - VS Code 1.96.0 或更高版本。
-- 已安装 OpenAI Codex VS Code 扩展。
+- 已安装 OpenAI Codex 或 Anthropic Claude Code VS Code 扩展；也可以同时安装两者。
 - 已安装搜狗输入法。
 - 搜狗输入法已将 `Ctrl + 空格`配置为中英文切换快捷键。
 
@@ -66,7 +67,7 @@ codex-sogou-chinese-0.2.1.vsix
 1. 找到文件：
 
    ```text
-   codex-sogou-chinese-0.2.1.vsix
+   codex-sogou-chinese-0.3.0.vsix
    ```
 
 2. 打开 VS Code。
@@ -83,50 +84,50 @@ codex-sogou-chinese-0.2.1.vsix
    Extensions: Install from VSIX...
    ```
 
-5. 选择 `codex-sogou-chinese-0.2.1.vsix`。
+5. 选择 `codex-sogou-chinese-0.3.0.vsix`。
 6. 安装完成后，运行“开发人员: 重新加载窗口”，或者点击 VS Code 的“重新加载”提示。
 
 ### 4.2 从旧版本升级
 
-直接安装 2.1 版 VSIX 即可覆盖旧版本。升级完成后必须重新加载 VS Code 窗口，因为旧版本启动的 PowerShell 监听器只有在窗口重新加载后才会退出。
+直接安装 3.0 版 VSIX 即可覆盖旧版本。升级完成后必须重新加载 VS Code 窗口，因为旧版本启动的 PowerShell 监听器只有在窗口重新加载后才会退出。
 
 ### 4.3 确认版本
 
 1. 打开 VS Code 扩展面板。
-2. 找到“Codex 输入框自动中文”。
-3. 确认版本号为 `0.2.1`。
+2. 找到“Codex / Claude Code 输入框自动中文”。
+3. 确认版本号为 `0.3.0`。
 
 ## 五、基本使用
 
 1. 启动 VS Code。
-2. 打开 Codex 面板。
-3. 单击 Codex 面板底部的输入区域。
+2. 打开 Codex 或 Claude Code 面板。
+3. 单击对应面板底部的输入区域。
 4. 插件开始一次新的输入会话，并最多处理一次输入法切换。
 5. 在当前输入会话中继续输入。
 6. 如果临时需要英文，可手动按 `Ctrl + 空格`切换；插件不会因为再次点击输入框而改回中文。
-7. 点击代码编辑器、输出面板、Codex 对话区域或其他输入区，结束当前 Codex 输入会话。
-8. 下一次重新点击 Codex 输入框时，插件开始新的输入会话。
+7. 点击代码编辑器、输出面板、AI 对话区域或其他输入区，结束当前输入会话。
+8. 下一次重新点击 Codex 或 Claude Code 输入框时，插件开始新的输入会话。
 
-## 六、2.1 的输入会话逻辑
+## 六、3.0 的输入会话逻辑
 
 ### 6.1 会话开始
 
-当鼠标点击位置满足以下条件时，插件认为一次 Codex 输入会话开始：
+当鼠标点击位置满足以下条件时，插件认为一次 AI 输入会话开始：
 
-- 点击元素属于名称精确为 `Codex` 的 Webview；
-- 点击纵坐标位于 Codex Webview 下方 45% 的输入候选区域；
-- 当前没有已经激活的 Codex 输入会话。
+- 点击元素属于 `Codex`、`Claude`、`Claude Code` 或 `Claude Code for VS Code` Webview；
+- 点击纵坐标位于对应 Webview 下方 45% 的输入候选区域；
+- 当前助手没有已经激活的输入会话。
 
 会话开始后，插件立即把内部状态标记为“会话活跃”，然后执行一次输入法判断。即使判断或按键发送失败，也不会在同一会话中重复尝试，从而避免用户输入过程中被突然切换。
 
 ### 6.2 会话保持
 
-输入会话活跃期间，再次点击 Codex 输入区域时，插件直接跳过输入法判断和按键发送。
+输入会话活跃期间，再次点击同一助手的输入区域时，插件直接跳过输入法判断和按键发送。
 
 日志示例：
 
 ```text
-Codex composer is still in the same input session; no IME action was taken.
+Claude Code composer is still in the same input session; no IME action was taken.
 ```
 
 此时用户可以自由地：
@@ -142,9 +143,9 @@ Codex composer is still in the same input session; no IME action was taken.
 
 出现以下情况时，插件会结束当前输入会话：
 
-- 鼠标点击 Codex Webview 之外；
-- 鼠标点击 Codex Webview 中不属于底部输入候选区域的位置；
-- Windows UI Automation 检测到焦点进入 Codex 之外的编辑控件或窗口。
+- 鼠标点击当前助手 Webview 之外；
+- 鼠标点击当前助手 Webview 中不属于底部输入候选区域的位置；
+- Windows UI Automation 检测到焦点进入当前助手之外的编辑控件或窗口。
 
 调试日志可能显示：
 
@@ -155,17 +156,17 @@ Click: left Codex; ended the input session.
 或者：
 
 ```text
-Focus: Codex composer lost focus; ended the input session.
+Focus: Claude Code composer lost focus; ended the input session.
 ```
 
-会话结束后，下一次点击 Codex 输入区域会重新执行一次输入法处理。
+会话结束后，下一次点击 Codex 或 Claude Code 输入区域会重新执行一次输入法处理。从 Codex 直接切换到 Claude Code（或反向切换）也会开启新会话。
 
 ### 6.4 状态流程
 
 ```text
 未进入输入会话
        │
-       │ 第一次点击 Codex 输入区域
+       │ 第一次点击 Codex 或 Claude Code 输入区域
        ▼
 判断输入法状态并最多切换一次
        │
@@ -225,11 +226,11 @@ IME mode result: 1
 3. 松开空格；
 4. 松开 `Ctrl`。
 
-2.1 版使用了适配 64 位 Windows 的完整 `INPUT` 联合体定义。键盘成员和鼠标成员都包含在联合体中，结构体大小符合 Windows API 要求，不会出现旧版本中的错误 87。
+当前版本使用适配 64 位 Windows 的完整 `INPUT` 联合体定义。键盘成员和鼠标成员都包含在联合体中，结构体大小符合 Windows API 要求，不会出现旧版本中的错误 87。
 
 ## 九、扩展设置
 
-在 VS Code 设置中搜索“Codex 中文输入”。
+在 VS Code 设置中搜索“Codex / Claude Code 中文输入”。
 
 ### 9.1 `codexChinese.enabled`
 
@@ -250,10 +251,10 @@ IME mode result: 1
 ### 9.3 `codexChinese.matchPattern`
 
 - 类型：字符串
-- 默认值：`Codex|Ask Codex|Message Codex|询问 Codex|向 Codex 发送消息`
+- 默认值：`Codex|Claude Code|Ask Codex|Ask Claude|Message Codex|询问 Codex|询问 Claude`
 - 用途：保留用于兼容早期焦点名称匹配方式。
 
-2.1 的鼠标后备检测主要查找名称精确为 `Codex` 的 Webview 根元素，避免把插件详情页或“Codex 中文输入 - 输出”面板误认为 Codex 输入框。
+3.0 的鼠标后备检测查找名称精确为 `Codex`、`Claude`、`Claude Code` 或 `Claude Code for VS Code` 的 Webview 根元素，避免把插件详情页或输出面板误认为助手输入框。
 
 设置示例：
 
@@ -268,8 +269,8 @@ IME mode result: 1
 
 按 `Ctrl + Shift + P`打开命令面板，可以运行：
 
-- `Codex 中文输入：显示日志`
-- `Codex 中文输入：重启焦点监听器`
+- `AI 中文输入：显示日志`
+- `AI 中文输入：重启焦点监听器`
 
 修改设置或排查问题后，可以运行“重启焦点监听器”使监听器重新初始化。重启监听器也会清除当前输入会话状态。
 
@@ -305,7 +306,7 @@ Click: Codex input area at 1712,1154
 Codex composer is still in the same input session; no IME action was taken.
 ```
 
-该日志表示 2.1 的会话保护正在正常工作。
+该日志表示输入会话保护正在正常工作；Claude Code 的日志会把开头名称替换为 `Claude Code`。
 
 ### 11.5 离开输入框
 
@@ -334,11 +335,11 @@ Sogou was in English mode, but SendInput failed (Windows error 5).
 
 ### 12.1 第一次点击没有切换
 
-1. 确认安装版本为 `0.2.1`。
+1. 确认安装版本为 `0.3.0`。
 2. 确认重新加载过 VS Code。
 3. 打开 `codexChinese.debug`。
-4. 运行“Codex 中文输入：重启焦点监听器”。
-5. 检查是否出现 `Click: Codex input area`。
+4. 运行“AI 中文输入：重启焦点监听器”。
+5. 检查是否出现 `Click: Codex input area` 或 `Click: Claude Code input area`。
 6. 检查后续的 `IME mode result` 和按键发送日志。
 
 ### 12.2 再次点击输入框没有切换
@@ -349,21 +350,21 @@ Sogou was in English mode, but SendInput failed (Windows error 5).
 Codex composer is still in the same input session; no IME action was taken.
 ```
 
-这是 2.1 的预期行为。只有输入框失去焦点后，下一次进入才会重新处理。
+这是当前版本的预期行为。只有输入框失去焦点后，下一次进入才会重新处理。
 
 ### 12.3 手动切换成英文后，插件没有改回中文
 
-这是 2.1 的预期行为。插件只在输入会话刚开始时处理一次，随后尊重用户的手动选择。
+这是当前版本的预期行为。插件只在输入会话刚开始时处理一次，随后尊重用户的手动选择。
 
 ### 12.4 已经离开输入框，但下次进入仍被视为同一会话
 
-开启调试日志，确认离开时是否出现 `ended the input session`。由于 Codex Webview 不公开真正的输入框焦点 API，插件主要根据鼠标点击区域和 Windows UI Automation 焦点变化推断焦点状态。某些纯键盘导航操作可能无法被准确识别。
+开启调试日志，确认离开时是否出现 `ended the input session`。由于 Codex 与 Claude Code Webview 不公开供其他扩展使用的输入框焦点 API，插件主要根据鼠标点击区域和 Windows UI Automation 焦点变化推断焦点状态。某些纯键盘导航操作可能无法被准确识别。
 
-可以运行“Codex 中文输入：重启焦点监听器”手动清除会话状态。
+可以运行“AI 中文输入：重启焦点监听器”手动清除会话状态。
 
 ### 12.5 点击对话区域也被当成输入框
 
-Codex 不一定向 Windows 暴露输入框的独立无障碍节点，因此扩展把 Codex Webview 下方 45% 作为输入候选区域。在面板较矮时，部分对话内容也可能进入该范围。
+Codex 与 Claude Code 不一定向 Windows 暴露输入框的独立无障碍节点，因此扩展把对应 Webview 下方 45% 作为输入候选区域。在面板较矮时，部分对话内容也可能进入该范围。
 
 ### 12.6 日志显示发送成功，但搜狗没有切换
 
@@ -380,8 +381,8 @@ Codex 不一定向 Windows 暴露输入框的独立无障碍节点，因此扩�
 - 当前针对搜狗输入法和 `Ctrl + 空格`快捷键设计。
 - 搜狗内部中英文状态没有稳定的跨进程公共 API。
 - Chromium/TSF 环境可能始终向 IMM32 返回英文状态。
-- Codex Webview 不一定暴露真正的输入框焦点。
-- 输入区判断使用 Codex 面板下方 45% 的近似区域。
+- Codex 与 Claude Code Webview 不一定暴露真正的输入框焦点。
+- 输入区判断使用对应助手面板下方 45% 的近似区域。
 - 纯键盘导航、系统级焦点变化或某些 Webview 更新可能无法准确触发会话结束。
 - Windows UIPI 权限隔离可能阻止低权限进程向高权限窗口发送按键。
 
@@ -396,12 +397,12 @@ Codex 不一定向 Windows 暴露输入框的独立无障碍节点，因此扩�
 
 扩展不会：
 
-- 读取或保存 Codex 输入内容；
+- 读取或保存 Codex、Claude Code 输入内容；
 - 记录普通键盘输入；
 - 读取剪贴板；
 - 访问网络；
 - 上传日志；
-- 修改 OpenAI Codex 扩展文件。
+- 修改 OpenAI Codex 或 Anthropic Claude Code 扩展文件。
 
 ## 十五、项目结构
 
@@ -433,18 +434,21 @@ npm.cmd run package -- --allow-missing-repository
 成功后生成：
 
 ```text
-codex-sogou-chinese-0.2.1.vsix
+codex-sogou-chinese-0.3.0.vsix
 ```
 
 安装生成的 VSIX，并重新加载 VS Code 即可测试。
 
-## 十七、2.1 版本更新摘要
+## 十七、3.0 版本更新摘要
 
-- 新增输入会话状态 `composerSessionActive`。
-- 第一次进入 Codex 输入框时最多处理一次输入法切换。
+- 新增 Anthropic Claude Code 编辑器标签页和侧边栏支持。
+- 同时识别 `Claude`、`Claude Code` 与 `Claude Code for VS Code` 无障碍根元素。
+- 使用 `activeComposer` 分别管理 Codex 与 Claude Code 输入会话。
+- 从一个 AI 助手切换到另一个助手时开启新的输入会话。
+- 第一次进入 Codex 或 Claude Code 输入框时最多处理一次输入法切换。
 - 同一输入会话中再次点击输入框时不再执行输入法逻辑。
 - 用户手动切换为英文后，插件不会再次强制切回中文。
-- 点击 Codex 输入区域之外时结束当前输入会话。
+- 点击当前助手输入区域之外时结束当前输入会话。
 - UI Automation 检测到焦点进入其他控件时结束当前输入会话。
 - 输入法查询或按键发送失败后，同一会话也不会突然重复尝试。
 

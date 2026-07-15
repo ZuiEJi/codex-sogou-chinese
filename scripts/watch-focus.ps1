@@ -200,13 +200,20 @@ function Get-ElementText([System.Windows.Automation.AutomationElement]$Element) 
     return $parts -join ' | '
 }
 
-function Get-CodexRoot([System.Windows.Automation.AutomationElement]$Element) {
+function Get-AssistantRoot([System.Windows.Automation.AutomationElement]$Element) {
     $current = $Element
     for ($i = 0; $i -lt 12 -and $null -ne $current; $i++) {
-        if ($current.Current.Name -eq 'Codex') { return $current }
+        if ($current.Current.Name -in @('Codex', 'Claude', 'Claude Code', 'Claude Code for VS Code')) {
+            return $current
+        }
         $current = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($current)
     }
     return $null
+}
+
+function Get-AssistantName([System.Windows.Automation.AutomationElement]$Root) {
+    if ($Root.Current.Name -match '^Claude') { return 'Claude Code' }
+    return 'Codex'
 }
 
 function Invoke-ImeCheck {
@@ -235,11 +242,12 @@ function Invoke-ImeCheck {
 function Test-FocusedElement {
     param([System.Windows.Automation.AutomationElement]$Element)
     try {
-        $codexRoot = Get-CodexRoot $Element
-        if ($null -eq $codexRoot -and $script:composerSessionActive) {
-            $script:composerSessionActive = $false
+        $assistantRoot = Get-AssistantRoot $Element
+        if ($null -eq $assistantRoot -and -not [string]::IsNullOrEmpty($script:activeComposer)) {
+            $endedComposer = $script:activeComposer
+            $script:activeComposer = ''
             $script:assumedChinese = $false
-            if ($DebugLogging) { Write-Output "Focus: Codex composer lost focus; ended the input session." }
+            if ($DebugLogging) { Write-Output "Focus: $endedComposer composer lost focus; ended the input session." }
         }
 
         $type = $Element.Current.ControlType
@@ -248,7 +256,7 @@ function Test-FocusedElement {
 
         $text = Get-ElementText $Element
         if ($DebugLogging) { Write-Output "Focus: $text" }
-        # Codex exposes its whole Webview as a focused RootWebArea. That does not
+        # AI extensions expose their whole Webview as a focused RootWebArea. That does not
         # mean the composer was selected, so focus changes are diagnostic only.
     } catch {
         if ($DebugLogging) { Write-Output "Focus event failed: $($_.Exception.Message)" }
@@ -258,7 +266,7 @@ function Test-FocusedElement {
 Write-Output 'Windows UI Automation polling watcher is ready.'
 $lastRuntimeId = ''
 $script:assumedChinese = $false
-$script:composerSessionActive = $false
+$script:activeComposer = ''
 $script:ignoreNextCtrlSpace = $false
 $script:ignoreCtrlSpaceUntil = [DateTime]::MinValue
 while (Get-Process -Id $ParentPid -ErrorAction SilentlyContinue) {
@@ -303,32 +311,35 @@ while (Get-Process -Id $ParentPid -ErrorAction SilentlyContinue) {
             $cursor = [InputLanguageSwitcher]::CursorPosition()
             $point = [System.Windows.Point]::new($cursor.x, $cursor.y)
             $clicked = [System.Windows.Automation.AutomationElement]::FromPoint($point)
-            $codexRoot = Get-CodexRoot $clicked
-            if ($null -ne $codexRoot) {
-                $bounds = $codexRoot.Current.BoundingRectangle
+            $assistantRoot = Get-AssistantRoot $clicked
+            if ($null -ne $assistantRoot) {
+                $assistantName = Get-AssistantName $assistantRoot
+                $bounds = $assistantRoot.Current.BoundingRectangle
                 $inputAreaTop = $bounds.Top + ($bounds.Height * 0.55)
                 if ($cursor.y -ge $inputAreaTop) {
-                    if ($DebugLogging) { Write-Output "Click: Codex input area at $($cursor.x),$($cursor.y)" }
-                    if ($script:composerSessionActive) {
-                        Write-Output "Codex composer is still in the same input session; no IME action was taken."
+                    if ($DebugLogging) { Write-Output "Click: $assistantName input area at $($cursor.x),$($cursor.y)" }
+                    if ($script:activeComposer -eq $assistantName) {
+                        Write-Output "$assistantName composer is still in the same input session; no IME action was taken."
                     } else {
-                        $script:composerSessionActive = $true
+                        $script:activeComposer = $assistantName
+                        $script:assumedChinese = $false
                         Start-Sleep -Milliseconds 80
                         Invoke-ImeCheck
                     }
                 } else {
-                    if ($DebugLogging) { Write-Output "Click: Codex view outside input area at $($cursor.x),$($cursor.y)" }
-                    if ($script:composerSessionActive) {
-                        $script:composerSessionActive = $false
+                    if ($DebugLogging) { Write-Output "Click: $assistantName view outside input area at $($cursor.x),$($cursor.y)" }
+                    if ($script:activeComposer -eq $assistantName) {
+                        $script:activeComposer = ''
                         $script:assumedChinese = $false
-                        if ($DebugLogging) { Write-Output "Click: Codex composer lost focus; ended the input session." }
+                        if ($DebugLogging) { Write-Output "Click: $assistantName composer lost focus; ended the input session." }
                     }
                 }
             } else {
-                if ($script:composerSessionActive -or $script:assumedChinese) {
-                    $script:composerSessionActive = $false
+                if (-not [string]::IsNullOrEmpty($script:activeComposer) -or $script:assumedChinese) {
+                    $endedComposer = $script:activeComposer
+                    $script:activeComposer = ''
                     $script:assumedChinese = $false
-                    if ($DebugLogging) { Write-Output "Click: left Codex; ended the input session." }
+                    if ($DebugLogging) { Write-Output "Click: left $endedComposer; ended the input session." }
                 }
             }
         }
